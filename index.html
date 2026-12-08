@@ -768,48 +768,6 @@ const PROPOSTA = {
     </div>
   </section>
 
-  <section class="faixa" data-secao="Momento">
-    <div class="miolo">
-      <h2>Em que momento vocês estão</h2>
-      <p class="sub">A proposta foi montada a partir do momento de vocês hoje.</p>
-      <div class="momentos">
-        ${MOMENTOS.map(m => `
-          <article class="momento${m.id === P.momento ? " ativo" : ""}">
-            ${m.id === P.momento ? `<span class="aqui">Vocês estão aqui ${SETA}</span>` : ""}
-            <p class="quando">${m.quando}</p>
-            <h3>${m.nome}</h3>
-            <p>${m.texto}</p>
-          </article>`).join("")}
-      </div>
-    </div>
-  </section>
-
-  <section class="faixa" id="pacotes" data-secao="Investimento">
-    <div class="miolo">
-      <div class="pacotes-topo">
-        <div>
-          <h2>Investimento</h2>
-          <p class="sub">Valores para uma casa de até ${P.area}. Escolham o pacote que combina com o momento de vocês.</p>
-        </div>
-        <p class="validade">Proposta válida por ${P.validadeDias} dias</p>
-      </div>
-      <div class="pacotes">
-        ${P.pacotes.map(p => `
-          <article class="pacote${p.id === P.recomendado ? " recomendado" : ""}">
-            ${p.id === P.recomendado ? `<span class="selo">Recomendado para vocês</span>` : ""}
-            <header><h3>${p.nome}</h3><p>${p.para}</p></header>
-            <ul>${listaPacote(p)}</ul>
-            <div class="preco">
-              <b>${p.preco}</b>
-              <span>à vista com 5% de desconto ou parcelado no cartão</span>
-              <a class="botao claro" href="${zap(`Olá, Melyssa! Somos ${P.cliente} e escolhemos o pacote ${p.nome}.`)}" target="_blank" rel="noopener">Escolher o pacote ${p.nome}</a>
-            </div>
-          </article>`).join("")}
-      </div>
-      <p class="deslize">Deslize para ver todos os pacotes</p>
-    </div>
-  </section>
-
   <section class="faixa" data-secao="O que você recebe">
     <div class="miolo">
       <h2>O que vocês recebem</h2>
@@ -867,42 +825,6 @@ const PROPOSTA = {
     </div>
   </section>
 
-  ${P.acompanhamento.mostrar ? `
-  <section class="faixa" data-secao="Acompanhamento">
-    <div class="miolo">
-      <h2>Acompanhamento de interiores</h2>
-      <p class="sub">Opcional. Durante a obra, eu oriento a execução para que o projeto saia como foi desenhado, com menos erros e retrabalho.</p>
-      <div class="planos">
-        ${P.acompanhamento.planos.map(pl => `
-          <article class="plano">
-            <h3>${pl.nome}</h3>
-            <p>${pl.visitas}</p>
-            <b>${pl.preco}</b>
-          </article>`).join("")}
-      </div>
-      <details>
-        <summary>O que está incluso</summary>
-        <div class="detalhes">
-          <div>
-            <h4>Durante a obra</h4>
-            <ul>
-              <li>Visitas para acompanhar a execução da parte interna</li>
-              <li>Conferência dos serviços com o projeto de interiores</li>
-              <li>Orientação técnica a fornecedores e profissionais</li>
-              <li>Acompanhamento da instalação de marcenaria, marmoraria, iluminação, revestimentos, metais e louças</li>
-              <li>Apoio nas decisões estéticas e funcionais, com registro de cada visita</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Orçamentos (3 por categoria)</h4>
-            <p>Iluminação, climatização, automação, louças e metais, marcenaria, marmoraria, cortinas, revestimentos, acabamentos, móveis soltos, esquadrias, eletrodomésticos, box e espelhos.</p>
-            <p class="fora" style="margin-top:14px">Não inclui gerenciamento da obra, contratação de mão de obra, gestão financeira nem compras. Visitas extras são orçadas à parte.</p>
-          </div>
-        </div>
-      </details>
-    </div>
-  </section>` : ""}
-
   <section class="faixa" data-secao="Depoimentos">
     <div class="miolo">
       <h2>Quem já viveu esse processo</h2>
@@ -945,6 +867,84 @@ const PROPOSTA = {
       <a class="ver-mais" href="https://www.instagram.com/stories/highlights/18074624770110759/" target="_blank" rel="noopener">Ver mais depoimentos no Instagram</a>
     </div>
   </section>
+
+  <section class="faixa" data-secao="Momento">
+    <div class="miolo">
+      <h2>Em que momento vocês estão</h2>
+      <p class="sub">A proposta foi montada a partir do momento de vocês hoje.</p>
+      <div class="momentos">
+        ${MOMENTOS.map(m => `
+          <article class="momento${m.id === P.momento ? " ativo" : ""}">
+            ${m.id === P.momento ? `<span class="aqui">Vocês estão aqui ${SETA}</span>` : ""}
+            <p class="quando">${m.quando}</p>
+            <h3>${m.nome}</h3>
+            <p>${m.texto}</p>
+          </article>`).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa" id="pacotes" data-secao="Investimento">
+    <div class="miolo">
+      <div class="pacotes-topo">
+        <div>
+          <h2>Investimento</h2>
+          <p class="sub">Valores para uma casa de até ${P.area}. Escolham o pacote que combina com o momento de vocês.</p>
+        </div>
+        <p class="validade">Proposta válida por ${P.validadeDias} dias</p>
+      </div>
+      <div class="pacotes">
+        ${P.pacotes.map(p => `
+          <article class="pacote${p.id === P.recomendado ? " recomendado" : ""}">
+            ${p.id === P.recomendado ? `<span class="selo">Recomendado para vocês</span>` : ""}
+            <header><h3>${p.nome}</h3><p>${p.para}</p></header>
+            <ul>${listaPacote(p)}</ul>
+            <div class="preco">
+              <b>${p.preco}</b>
+              <span>à vista com 5% de desconto ou parcelado no cartão</span>
+              <a class="botao claro" href="${zap(`Olá, Melyssa! Somos ${P.cliente} e escolhemos o pacote ${p.nome}.`)}" target="_blank" rel="noopener">Escolher o pacote ${p.nome}</a>
+            </div>
+          </article>`).join("")}
+      </div>
+      <p class="deslize">Deslize para ver todos os pacotes</p>
+    </div>
+  </section>
+
+  ${P.acompanhamento.mostrar ? `
+  <section class="faixa" data-secao="Acompanhamento">
+    <div class="miolo">
+      <h2>Acompanhamento de interiores</h2>
+      <p class="sub">Opcional. Durante a obra, eu oriento a execução para que o projeto saia como foi desenhado, com menos erros e retrabalho.</p>
+      <div class="planos">
+        ${P.acompanhamento.planos.map(pl => `
+          <article class="plano">
+            <h3>${pl.nome}</h3>
+            <p>${pl.visitas}</p>
+            <b>${pl.preco}</b>
+          </article>`).join("")}
+      </div>
+      <details>
+        <summary>O que está incluso</summary>
+        <div class="detalhes">
+          <div>
+            <h4>Durante a obra</h4>
+            <ul>
+              <li>Visitas para acompanhar a execução da parte interna</li>
+              <li>Conferência dos serviços com o projeto de interiores</li>
+              <li>Orientação técnica a fornecedores e profissionais</li>
+              <li>Acompanhamento da instalação de marcenaria, marmoraria, iluminação, revestimentos, metais e louças</li>
+              <li>Apoio nas decisões estéticas e funcionais, com registro de cada visita</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Orçamentos (3 por categoria)</h4>
+            <p>Iluminação, climatização, automação, louças e metais, marcenaria, marmoraria, cortinas, revestimentos, acabamentos, móveis soltos, esquadrias, eletrodomésticos, box e espelhos.</p>
+            <p class="fora" style="margin-top:14px">Não inclui gerenciamento da obra, contratação de mão de obra, gestão financeira nem compras. Visitas extras são orçadas à parte.</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>` : ""}
 
   <section class="faixa final" data-secao="Fechamento">
     <div class="miolo">
