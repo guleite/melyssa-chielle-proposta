@@ -18,3 +18,7 @@ quando abriu, quanto tempo leu (só com a aba visível e a pessoa ativa), em qua
 
 Para as suas próprias aberturas não contarem, abra qualquer proposta uma vez com `?interno` no final
 do link (vale para aquele navegador). Para voltar a contar: `?interno=0`.
+
+## Criar e ajustar propostas pelo Claude
+Abra o Claude Code (claude.ai/code ou a aba Code do app), escolha este repositório e peça em português.
+As regras que o Claude segue estão em `CLAUDE.md`.
