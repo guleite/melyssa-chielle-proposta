@@ -1211,5 +1211,139 @@ const PROPOSTA = {
   });
 })();
 </script>
+
+<script>
+/* ==========================================================================
+   RASTREIO DE LEITURA → planilha "Melyssa Chielle | Tracking das Propostas"
+   Registra: quando a proposta foi aberta, quanto tempo foi lida (só com a aba
+   visível e a pessoa ativa) e, se saiu antes do final, em qual seção parou.
+   Não envia nenhum dado pessoal de quem lê.
+   Para não registrar as aberturas da própria agência: abra o link uma vez com
+   ?interno no final (vale para aquele navegador). Para voltar a registrar: ?interno=0
+   ========================================================================== */
+(() => {
+  const RASTREIO_URL = "https://script.google.com/macros/s/AKfycbyV5FUcBUEhmOSoF9MyldN_VeLwbGoqWqNzAXbS_r4qQDmWUayQB1rcr1kUgTaWCwPq/exec";   // App da Web (conta Operação Concept)
+  if (!RASTREIO_URL) return;
+
+  const q = new URLSearchParams(location.search);
+  const guarda = (f, padrao) => { try { return f(); } catch (e) { return padrao; } };
+  if (q.get("interno") === "0") guarda(() => localStorage.removeItem("mc-interno"));
+  else if (q.has("interno")) guarda(() => localStorage.setItem("mc-interno", "1"));
+  if (guarda(() => localStorage.getItem("mc-interno"), null)) return;
+
+  const secoes = [...document.querySelectorAll("[data-secao]")];
+  if (!secoes.length) return;
+  const nomes = secoes.map(s => s.dataset.secao);
+  const chave = "mc-rastreio:" + location.pathname;
+
+  // a mesma visita continua se a pessoa recarregar a página (mesma aba)
+  const salvo = guarda(() => JSON.parse(sessionStorage.getItem(chave)), null) || {};
+  const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+  const est = {
+    id: salvo.id || novoId(),
+    tempo: salvo.tempo || 0,
+    porSecao: salvo.porSecao || {},
+    maxIdx: salvo.maxIdx || 0,
+    pct: salvo.pct || 0,
+    final: !!salvo.final,
+    cliques: salvo.cliques || []
+  };
+  let visita = salvo.visita;
+  if (!visita) {
+    const chaveV = "mc-visitas:" + location.pathname;
+    visita = (parseInt(guarda(() => localStorage.getItem(chaveV), "0"), 10) || 0) + 1;
+    guarda(() => localStorage.setItem(chaveV, String(visita)));
+  }
+  const guardaEstado = () => guarda(() => sessionStorage.setItem(chave, JSON.stringify({ ...est, visita })));
+
+  const ua = navigator.userAgent;
+  const dispositivo = /iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "Tablet"
+    : /Mobi|Android|iPhone/i.test(ua) ? "Celular" : "Computador";
+
+  // seção atual = a última cujo topo já passou da metade da tela
+  let atual = 0;
+  const mede = () => {
+    let idx = 0;
+    secoes.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .5) idx = i; });
+    const doc = document.documentElement;
+    const fundo = scrollY + innerHeight >= doc.scrollHeight - 60;
+    if (fundo) idx = secoes.length - 1;
+    atual = idx;
+    est.maxIdx = Math.max(est.maxIdx, idx);
+    const max = doc.scrollHeight - innerHeight;
+    est.pct = Math.max(est.pct, max > 0 ? Math.round(Math.min(1, (scrollY + innerHeight) / doc.scrollHeight) * 100) : 100);
+    if (idx === secoes.length - 1) est.final = true;
+  };
+
+  // tempo ativo: aba visível e alguma interação nos últimos 2 min (ou vídeo tocando)
+  let ultimoGesto = Date.now();
+  ["scroll", "pointermove", "pointerdown", "keydown", "touchstart", "wheel"].forEach(t =>
+    addEventListener(t, () => { ultimoGesto = Date.now(); }, { passive: true }));
+  const videoTocando = () => [...document.querySelectorAll("video")].some(v => !v.paused && !v.ended);
+  const ativo = () => document.visibilityState === "visible" && (Date.now() - ultimoGesto < 120000 || videoTocando());
+
+  const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const resumoSecoes = () => nomes
+    .map(n => [n, est.porSecao[n] || 0]).filter(([, s]) => s > 0)
+    .map(([n, s]) => n + " " + mmss(s)).join(" · ");
+
+  let enviadoEm = -1;
+  const envia = evento => {
+    mede();
+    enviadoEm = est.tempo;
+    guardaEstado();
+    const corpo = JSON.stringify({
+      id: est.id,
+      proposta: (typeof PROPOSTA !== "undefined" && PROPOSTA.cliente) || document.title,
+      evento,
+      tempo: est.tempo,
+      secao: nomes[atual],
+      mais_longe: nomes[est.maxIdx],
+      final: est.final,
+      pct: est.pct,
+      por_secao: resumoSecoes(),
+      whatsapp: est.cliques.join(" · "),
+      visita,
+      dispositivo,
+      pagina: location.pathname
+    });
+    try {
+      fetch(RASTREIO_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo }).catch(() => {});
+    } catch (e) {
+      if (navigator.sendBeacon) navigator.sendBeacon(RASTREIO_URL, new Blob([corpo], { type: "text/plain" }));
+    }
+  };
+
+  addEventListener("scroll", mede, { passive: true });
+  setInterval(() => {
+    if (!ativo()) return;
+    mede();
+    est.tempo++;
+    const n = nomes[atual];
+    est.porSecao[n] = (est.porSecao[n] || 0) + 1;
+    if (est.tempo % 5 === 0) guardaEstado();
+    // nos primeiros minutos envia a cada 15 s; depois a cada 30 s
+    if (est.tempo - enviadoEm >= (est.tempo < 180 ? 15 : 30)) envia("lendo");
+  }, 1000);
+
+  // cliques nos botões do WhatsApp (escolha de pacote ou dúvida)
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href*="wa.me"]');
+    if (!a) return;
+    const rotulo = a.textContent.replace(/\s+/g, " ").trim();
+    est.cliques.push(rotulo + " (" + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + ")");
+    envia("clique");
+  });
+
+  // saída: trocar de aba, minimizar, fechar ou sair do navegador
+  document.addEventListener("visibilitychange", () => {
+    envia(document.visibilityState === "hidden" ? "saida" : "volta");
+    if (document.visibilityState === "visible") ultimoGesto = Date.now();
+  });
+  addEventListener("pagehide", () => envia("saida"));
+
+  envia("inicio");
+})();
+</script>
 </body>
 </html>
