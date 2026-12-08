@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Proposta de projeto | Melyssa Chielle Arquitetura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/proposta.css">
+</head>
+<body>
+<div class="progresso" aria-hidden="true"><span></span></div>
+<main id="proposta"></main>
+
+<script>
+/* ==========================================================================
+   DADOS DA PROPOSTA
+   É só este bloco que muda de um cliente para outro. O layout fica fixo.
+
+   Regras para não quebrar a página:
+   - Troque só o que está entre aspas "..." e os códigos dos pacotes.
+   - Não apague aspas, vírgulas, colchetes [ ] nem chaves { }.
+   - Acentos e cedilha podem ser usados normalmente.
+   - Linhas que começam com // são só explicações: não aparecem na página.
+   ========================================================================== */
+const PROPOSTA = {
+
+  // Nome em destaque na capa. Ex.: "Fernando e Aline"
+  cliente: "X e Y",
+
+  // Área máxima da casa. Aparece na capa e no investimento. Ex.: "250 m²"
+  area: "X m²",
+
+  // Data de envio e validade (em dias). Ex.: "8 de dezembro de 2026" e "15"
+  enviadaEm: "X de X de 2026",
+  validadeDias: "X",
+
+  // WhatsApp que recebe as respostas: 55 + DDD + número, só números
+  whatsapp: "5551989198919",
+
+  // Foto da capa: envie a foto para ESTA pasta e escreva o nome do arquivo.
+  // Deixe "" para usar a foto padrão.
+  capa: "capa.jpg",
+
+  // Momento do cliente: "realizar", "planejar" ou "visualizar"
+  momento: "realizar",
+
+  // Pacote com o selo "Recomendado para vocês": "conceitual", "executivo", "legal" ou "completo"
+  recomendado: "legal",
+
+  // Pacotes. Códigos do que cada um inclui (dentro de inclui: [ ... ]):
+  //   "planta"     Planta de layout humanizada
+  //   "3d"         Desenvolvimento 3D arquitetônico
+  //   "imagens2"   2 imagens externas   | "imagens4" 4 imagens externas | "imagensAmb" externas e de cada ambiente
+  //   "video"      Vídeo explicativo do projeto + PDF
+  //   "arquivos"   Arquivos .dwg e .skp
+  //   "whatsapp"   Assessoria por WhatsApp
+  //   "tecnico"    Detalhamento técnico para construção
+  //   "legal"      Projeto legal (aprovação na prefeitura)
+  //   "visitas2"   2 visitas na obra    | "visitas4" 4 visitas na obra
+  //   "interiores" Projeto preliminar de interiores
+  pacotes: [
+    { id: "conceitual", nome: "Conceitual", para: "Para visualizar o seu lar", preco: "R$ X",
+      inclui: ["planta", "3d", "imagens2", "video", "arquivos", "whatsapp"] },
+    { id: "executivo", nome: "Executivo", para: "Para planejar e orçar a obra", preco: "R$ X",
+      inclui: ["planta", "3d", "imagens4", "video", "arquivos", "whatsapp", "tecnico"] },
+    { id: "legal", nome: "Legal", para: "Para aprovar e construir", preco: "R$ X",
+      inclui: ["planta", "3d", "imagens4", "video", "arquivos", "whatsapp", "tecnico", "legal", "visitas2"] },
+    { id: "completo", nome: "Completo", para: "Arquitetura e interiores", preco: "R$ X",
+      inclui: ["planta", "3d", "imagensAmb", "video", "arquivos", "whatsapp", "tecnico", "legal", "visitas4", "interiores"] }
+  ],
+
+  // Prazos de cada etapa
+  prazos: [
+    { nome: "Consultoria", prazo: "até X dias úteis" },
+    { nome: "Projeto preliminar externo + interno", prazo: "até X + X dias úteis" },
+    { nome: "Projeto executivo", prazo: "até X dias úteis" },
+    { nome: "Projeto legal (aprovação na prefeitura)", prazo: "até X dias úteis" }
+  ],
+
+  // Acompanhamento de obra. mostrar: true (aparece) ou false (a seção some)
+  acompanhamento: {
+    mostrar: true,
+    planos: [
+      { nome: "Essencial", visitas: "2 visitas por mês na obra, de até 1h cada", preco: "R$ X/mês" },
+      { nome: "Intensivo", visitas: "4 visitas por mês na obra, de até 1h cada", preco: "R$ X/mês" }
+    ]
+  }
+
+};
+</script>
+
+<!-- Layout e funcionamento (comuns a todas as propostas). Não precisa mexer. -->
+<script src="../base/proposta.js"></script>
+</body>
+</html>
