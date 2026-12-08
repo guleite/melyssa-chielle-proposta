@@ -610,6 +610,24 @@ const BASE = (document.currentScript && new URL(".", document.currentScript.src)
   const guarda = (f, padrao) => { try { return f(); } catch (e) { return padrao; } };
   if (q.get("interno") === "0") guarda(() => localStorage.removeItem("mc-interno"));
   else if (q.has("interno")) guarda(() => localStorage.setItem("mc-interno", "1"));
+
+  // aviso na tela confirmando a marcação (só aparece para quem abriu com ?interno)
+  if (q.has("interno")) {
+    const ok = guarda(() => localStorage.getItem("mc-interno"), null);
+    const msg = q.get("interno") === "0"
+      ? "Pronto! Este aparelho voltou a ser contado no acompanhamento de leitura."
+      : ok ? "Pronto! Este aparelho está marcado como seu: o que você abrir aqui não conta como leitura do cliente."
+           : "Não foi possível marcar este aparelho. Tente fora da janela anônima.";
+    const aviso = document.createElement("div");
+    aviso.setAttribute("role", "status");
+    aviso.textContent = msg;
+    aviso.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;" +
+      "max-width:min(92vw,460px);padding:14px 20px;border-radius:10px;background:#33251C;color:#F6F3EF;" +
+      "font:400 15px/1.45 Jost,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:opacity .6s";
+    document.body.appendChild(aviso);
+    setTimeout(() => { aviso.style.opacity = "0"; setTimeout(() => aviso.remove(), 700); }, 7000);
+  }
+
   if (guarda(() => localStorage.getItem("mc-interno"), null)) return;
 
   const secoes = [...document.querySelectorAll("[data-secao]")];
